@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-spf-forest: #0D5225;
+  --color-spf-leaf: #2E9B3E;
+  --color-spf-river: #1E88E5;
+  --color-spf-sky: #90CAF9;
+  --color-spf-sun: #F6B91E;
+  --color-spf-earth: #6B4226;
+  --color-spf-surface: #F7FAF7;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+}
+
+body {
+  background-color: #ffffff;
+  color: #1a241d;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}

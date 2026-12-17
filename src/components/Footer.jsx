@@ -1,0 +1,125 @@
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
+import Reveal from './Reveal'
+import spfLogo from '../assets/spf-logo.png'
+import { spfContent } from '../data/spfContent'
+
+const footerLinks = [
+  { to: '/about', label: 'About Us' },
+  { to: '/programs', label: 'Strategic Pillars' },
+  { to: '/where-we-work', label: 'Where We Work' },
+  { to: '/governance', label: 'Governance' },
+  { to: '/updates', label: 'Field Updates' },
+  { to: '/contact', label: 'Contact Us' },
+]
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-stone-200 bg-spf-surface text-gray-700">
+      <div className="h-1 w-full bg-gradient-to-r from-spf-forest via-spf-leaf to-spf-sun" />
+
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="grid gap-10 md:grid-cols-12">
+            {/* Brand & Field Summary */}
+            <div className="md:col-span-5">
+              <Link to="/" className="inline-flex items-center gap-3">
+                <img
+                  src={spfLogo}
+                  alt={`${spfContent.name} logo`}
+                  className="h-11 w-auto object-contain"
+                />
+                <div>
+                  <span className="block font-display text-lg font-bold leading-tight text-spf-forest">
+                    {spfContent.name}
+                  </span>
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-spf-leaf">
+                    {spfContent.shortName}
+                  </span>
+                </div>
+              </Link>
+
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-gray-600">
+                {spfContent.tagline}
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {spfContent.payams.map((payam) => (
+                  <span
+                    key={payam}
+                    className="rounded-full border border-green-200/80 bg-white px-3 py-1 text-[11px] font-semibold text-spf-forest"
+                  >
+                    {payam}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Navigation */}
+            <div className="md:col-span-3">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-spf-forest">
+                Explore
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {footerLinks.map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="group inline-flex items-center gap-1 text-gray-600 transition-colors hover:text-spf-forest"
+                    >
+                      <span>{link.label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact & Field Base */}
+            <div className="md:col-span-4">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-spf-forest">
+                Contact &amp; Field Base
+              </h3>
+
+              <div className="mt-4 space-y-3 rounded-2xl border border-green-100 bg-white p-5 shadow-2xs">
+                <div className="flex items-start gap-3 text-sm text-gray-700">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-spf-leaf" />
+                  <span>{spfContent.location}</span>
+                </div>
+
+                <div className="flex items-center gap-3 text-sm">
+                  <Mail className="h-4 w-4 shrink-0 text-spf-leaf" />
+                  <a
+                    href={`mailto:${spfContent.email}`}
+                    className="break-all font-medium text-spf-forest transition-colors hover:text-spf-leaf"
+                  >
+                    {spfContent.email}
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-3 text-sm">
+                  <Phone className="h-4 w-4 shrink-0 text-spf-leaf" />
+                  <a
+                    href={`tel:${spfContent.phone}`}
+                    className="font-medium text-spf-forest transition-colors hover:text-spf-leaf"
+                  >
+                    {spfContent.phone}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Bottom Copyright Strip */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-stone-200 pt-6 text-xs text-gray-500 sm:flex-row">
+          <p>
+            &copy; {new Date().getFullYear()} {spfContent.name}. All rights
+            reserved.
+          </p>
+          <p>{spfContent.legalStatus}</p>
+        </div>
+      </div>
+    </footer>
+  )
+}
