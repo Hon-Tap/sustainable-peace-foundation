@@ -6,7 +6,7 @@ export const spfContent = {
   location: 'Mundri West County, Western Equatoria State, South Sudan',
   legalStatus:
     'Newly Established National Non-Governmental Organization (NGO), South Sudan',
-  email: 'sustainablepeacefoundation@gmail.com',
+  email: 'info@sustainablepeacefoundation.org',
   phone: '+211917350360',
   payams: ['Kotobi', 'Bangolo', 'Mundri Central', 'Amadi'],
   whoWeAre:
