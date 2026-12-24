@@ -1,21 +1,52 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { ArrowUpRight, ChevronDown, Mail, MapPin, Phone } from 'lucide-react'
 import spfLogo from '../assets/spf-logo.png'
 import { spfContent } from '../data/spfContent'
 
+const aboutSubLinks = [
+  {
+    to: '/about',
+    label: 'About Us',
+    description: 'Mission, vision, values & strategy',
+  },
+  {
+    to: '/team',
+    label: 'Our Team',
+    description: 'Board of Directors & core staff',
+  },
+  {
+    to: '/governance',
+    label: 'Governance',
+    description: 'Accountability & oversight',
+  },
+]
+
 const navLinks = [
   { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
+  // About Us dropdown is rendered here
   { to: '/programs', label: 'Programs' },
   { to: '/where-we-work', label: 'Where We Work' },
-  { to: '/governance', label: 'Governance' },
   { to: '/updates', label: 'Updates' },
 ]
 
 export default function Navbar() {
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
+  const [mobileAboutOpen, setMobileAboutOpen] = useState(true)
   const [scrolled, setScrolled] = useState(false)
+  const dropdownRef = useRef(null)
+
+  const isAboutSectionActive = aboutSubLinks.some((item) =>
+    pathname.startsWith(item.to)
+  )
+
+  // Close menus whenever route changes
+  useEffect(() => {
+    setAboutOpen(false)
+    setOpen(false)
+  }, [pathname])
 
   // Detect scroll for shrinking effect & hiding contact top bar
   useEffect(() => {
@@ -25,20 +56,36 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Lock body scroll & support Escape key when mobile drawer is open
+  // Close desktop dropdown on outside click or Escape
+  useEffect(() => {
+    const onMouseDown = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setAboutOpen(false)
+      }
+    }
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setAboutOpen(false)
+        setOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', onMouseDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
+
+  // Lock body scroll when mobile drawer is open
   useEffect(() => {
     if (!open) return
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-
     return () => {
       document.body.style.overflow = originalOverflow
-      window.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
 
@@ -111,11 +158,93 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-7 md:flex">
-            {navLinks.map((link) => (
+            {/* Home */}
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                `relative py-1 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'text-spf-forest'
+                    : 'text-gray-700 hover:text-spf-forest'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  Home
+                  <span
+                    className={`absolute bottom-0 left-0 h-0.5 w-full origin-left rounded-full bg-spf-leaf transition-transform duration-300 ${
+                      isActive ? 'scale-x-100' : 'scale-x-0'
+                    }`}
+                  />
+                </>
+              )}
+            </NavLink>
+
+            {/* About Us Dropdown */}
+            <div
+              ref={dropdownRef}
+              className="relative"
+              onMouseEnter={() => setAboutOpen(true)}
+              onMouseLeave={() => setAboutOpen(false)}
+            >
+              <button
+                type="button"
+                aria-expanded={aboutOpen}
+                aria-haspopup="menu"
+                onClick={() => setAboutOpen((prev) => !prev)}
+                className={`relative inline-flex items-center gap-1 py-1 text-sm font-medium transition-colors ${
+                  isAboutSectionActive
+                    ? 'text-spf-forest'
+                    : 'text-gray-700 hover:text-spf-forest'
+                }`}
+              >
+                <span>About Us</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    aboutOpen ? 'rotate-180 text-spf-leaf' : ''
+                  }`}
+                />
+                <span
+                  className={`absolute bottom-0 left-0 h-0.5 w-full origin-left rounded-full bg-spf-leaf transition-transform duration-300 ${
+                    isAboutSectionActive ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                />
+              </button>
+
+              {aboutOpen && (
+                <div role="menu" className="absolute left-0 top-full w-64 pt-3">
+                  <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white p-2 shadow-xl">
+                    {aboutSubLinks.map((sub) => (
+                      <NavLink
+                        key={sub.to}
+                        to={sub.to}
+                        role="menuitem"
+                        className={({ isActive }) =>
+                          `block rounded-xl px-4 py-2.5 transition-colors ${
+                            isActive
+                              ? 'bg-spf-surface text-spf-forest'
+                              : 'text-gray-700 hover:bg-gray-50 hover:text-spf-forest'
+                          }`
+                        }
+                      >
+                        <div className="text-sm font-semibold">{sub.label}</div>
+                        <div className="text-xs text-gray-500">
+                          {sub.description}
+                        </div>
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Remaining Links */}
+            {navLinks.slice(1).map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
-                end={link.to === '/'}
                 className={({ isActive }) =>
                   `relative py-1 text-sm font-medium transition-colors ${
                     isActive
@@ -221,16 +350,73 @@ export default function Navbar() {
             Navigation
           </p>
           <div className="flex flex-col gap-1.5">
-            {navLinks.map((link) => (
+            <NavLink
+              to="/"
+              end
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-all ${
+                  isActive
+                    ? 'bg-spf-surface font-semibold text-spf-forest'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-spf-forest'
+                }`
+              }
+            >
+              <span>Home</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-spf-leaf opacity-70" />
+            </NavLink>
+
+            {/* Mobile About Us Accordion */}
+            <div>
+              <button
+                type="button"
+                aria-expanded={mobileAboutOpen}
+                onClick={() => setMobileAboutOpen((prev) => !prev)}
+                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-all ${
+                  isAboutSectionActive
+                    ? 'bg-spf-surface font-semibold text-spf-forest'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-spf-forest'
+                }`}
+              >
+                <span>About Us</span>
+                <ChevronDown
+                  className={`h-4 w-4 text-spf-leaf transition-transform duration-200 ${
+                    mobileAboutOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {mobileAboutOpen && (
+                <div className="ml-4 mt-1 flex flex-col gap-1 border-l-2 border-green-100 pl-3">
+                  {aboutSubLinks.map((sub) => (
+                    <NavLink
+                      key={sub.to}
+                      to={sub.to}
+                      onClick={() => setOpen(false)}
+                      className={({ isActive }) =>
+                        `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          isActive
+                            ? 'bg-spf-surface font-semibold text-spf-forest'
+                            : 'text-gray-600 hover:bg-gray-50 hover:text-spf-forest'
+                        }`
+                      }
+                    >
+                      {sub.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {navLinks.slice(1).map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
-                end={link.to === '/'}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-all ${
                     isActive
-                      ? 'bg-spf-surface text-spf-forest font-semibold'
+                      ? 'bg-spf-surface font-semibold text-spf-forest'
                       : 'text-gray-700 hover:bg-gray-50 hover:text-spf-forest'
                   }`
                 }
@@ -262,7 +448,7 @@ export default function Navbar() {
           </a>
           <a
             href={`mailto:${spfContent.email}`}
-            className="flex items-center gap-2 py-1 break-all hover:text-spf-forest"
+            className="flex items-center gap-2 break-all py-1 hover:text-spf-forest"
           >
             <Mail className="h-3.5 w-3.5 shrink-0 text-spf-leaf" />
             <span>{spfContent.email}</span>
