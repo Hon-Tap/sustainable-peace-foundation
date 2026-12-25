@@ -62,7 +62,7 @@ const STAFF_MEMBERS = [
   },
   {
     id: 'lam-chuol',
-    name: 'Lam Chuol',
+    name: 'Lam Kuol Chuol',
     credential: 'BA in Philosophy and Education',
     role: 'Education & Environmental Advocacy Specialist',
     group: 'Core Technical Team',
