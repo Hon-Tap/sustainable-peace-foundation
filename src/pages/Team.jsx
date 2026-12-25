@@ -49,7 +49,7 @@ const BOARD_MEMBERS = [
 const STAFF_MEMBERS = [
   {
     id: 'hassan-makie',
-    name: 'Hassan Makie',
+    name: 'Hassan Maku',
     credential: 'Diploma – NGO Development & Management',
     role: 'Chief Executive Officer (CEO)',
     group: 'Executive Leadership',
