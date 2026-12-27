@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowUpRight, ChevronDown, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Mail, MapPin, Phone, X } from 'lucide-react'
 import spfLogo from '../assets/spf-logo.png'
 import { spfContent } from '../data/spfContent'
 
@@ -24,7 +24,7 @@ const aboutSubLinks = [
 
 const navLinks = [
   { to: '/', label: 'Home' },
-  // About Us dropdown is rendered here
+  // About Us dropdown is rendered in between
   { to: '/programs', label: 'Programs' },
   { to: '/where-we-work', label: 'Where We Work' },
   { to: '/updates', label: 'Updates' },
@@ -42,13 +42,11 @@ export default function Navbar() {
     pathname.startsWith(item.to)
   )
 
-  // Close menus whenever route changes
   useEffect(() => {
     setAboutOpen(false)
     setOpen(false)
   }, [pathname])
 
-  // Detect scroll for shrinking effect & hiding contact top bar
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36)
     onScroll()
@@ -56,7 +54,6 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close desktop dropdown on outside click or Escape
   useEffect(() => {
     const onMouseDown = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -78,7 +75,6 @@ export default function Navbar() {
     }
   }, [])
 
-  // Lock body scroll when mobile drawer is open
   useEffect(() => {
     if (!open) return
     const originalOverflow = document.body.style.overflow
@@ -98,7 +94,7 @@ export default function Navbar() {
             : 'border-b border-gray-100 bg-white'
         }`}
       >
-        {/* Top Contact Bar — collapses smoothly on scroll */}
+        {/* Top Contact Bar */}
         <div
           className={`hidden overflow-hidden bg-spf-forest text-white transition-all duration-300 md:block ${
             scrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'
@@ -128,42 +124,50 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Main Navigation Bar — shrinks on scroll */}
+        {/* Main Navigation Bar */}
         <div
-          className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-6 lg:px-8 ${
-            scrolled ? 'py-2' : 'py-3.5'
+          className={`mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 transition-all duration-300 sm:px-6 lg:px-8 ${
+            scrolled ? 'py-2' : 'py-3'
           }`}
         >
-          <Link to="/" className="group flex items-center gap-3">
-            <img
-              src={spfLogo}
-              alt={`${spfContent.name} logo`}
-              className={`w-auto object-contain transition-all duration-300 ${
-                scrolled ? 'h-10' : 'h-12 sm:h-14'
+          {/* Brand Logo Lockup */}
+          <Link to="/" className="group flex shrink-0 items-center gap-3.5">
+            <div
+              className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-emerald-900/10 bg-gradient-to-br from-spf-surface via-white to-emerald-50/70 p-1.5 shadow-sm ring-1 ring-black/5 transition-all duration-300 group-hover:border-spf-leaf/40 group-hover:shadow-md ${
+                scrolled ? 'h-12 w-12' : 'h-14 w-14 sm:h-16 sm:w-16'
               }`}
-            />
-            <div className="hidden sm:block">
+            >
+              <img
+                src={spfLogo}
+                alt={`${spfContent.name} logo`}
+                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
+
+            <div className="min-w-0">
               <p
-                className={`font-display font-bold leading-tight text-spf-forest transition-all duration-300 ${
-                  scrolled ? 'text-sm' : 'text-base'
+                className={`font-display font-bold leading-tight tracking-tight text-spf-forest transition-all duration-300 ${
+                  scrolled ? 'text-sm sm:text-base' : 'text-base sm:text-lg'
                 }`}
               >
                 {spfContent.name}
               </p>
-              <p className="text-[11px] font-medium tracking-wide text-gray-500">
+              <p className="mt-0.5 text-[11px] font-medium tracking-wide text-gray-500">
                 Conservation • Climate • Food Security
               </p>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-7 md:flex">
-            {/* Home */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden items-center gap-6 lg:flex xl:gap-7"
+          >
             <NavLink
               to="/"
               end
               className={({ isActive }) =>
-                `relative py-1 text-sm font-medium transition-colors ${
+                `relative py-1.5 text-sm font-medium transition-colors ${
                   isActive
                     ? 'text-spf-forest'
                     : 'text-gray-700 hover:text-spf-forest'
@@ -194,7 +198,7 @@ export default function Navbar() {
                 aria-expanded={aboutOpen}
                 aria-haspopup="menu"
                 onClick={() => setAboutOpen((prev) => !prev)}
-                className={`relative inline-flex items-center gap-1 py-1 text-sm font-medium transition-colors ${
+                className={`relative inline-flex items-center gap-1 py-1.5 text-sm font-medium transition-colors ${
                   isAboutSectionActive
                     ? 'text-spf-forest'
                     : 'text-gray-700 hover:text-spf-forest'
@@ -215,7 +219,7 @@ export default function Navbar() {
 
               {aboutOpen && (
                 <div role="menu" className="absolute left-0 top-full w-64 pt-3">
-                  <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white p-2 shadow-xl">
+                  <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white p-2 shadow-xl ring-1 ring-black/5">
                     {aboutSubLinks.map((sub) => (
                       <NavLink
                         key={sub.to}
@@ -240,13 +244,12 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Remaining Links */}
             {navLinks.slice(1).map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `relative py-1 text-sm font-medium transition-colors ${
+                  `relative py-1.5 text-sm font-medium transition-colors ${
                     isActive
                       ? 'text-spf-forest'
                       : 'text-gray-700 hover:text-spf-forest'
@@ -268,18 +271,18 @@ export default function Navbar() {
 
             <Link
               to="/contact"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-spf-forest px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-spf-leaf hover:shadow-md"
+              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-spf-forest px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-spf-leaf hover:shadow-md"
             >
               <span>Contact Us</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </nav>
 
-          {/* Custom Animated Hamburger Button (Mobile / Tablet) */}
+          {/* Mobile / Tablet Hamburger Button */}
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="relative z-50 flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-spf-forest shadow-sm transition-colors hover:border-spf-leaf hover:bg-spf-surface md:hidden"
+            className="relative z-50 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-spf-forest shadow-sm transition-colors hover:border-spf-leaf hover:bg-spf-surface lg:hidden"
             aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={open}
           >
@@ -307,7 +310,7 @@ export default function Navbar() {
       {/* Mobile Drawer Backdrop */}
       <div
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-40 bg-spf-forest/40 backdrop-blur-xs transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 z-40 bg-spf-forest/40 backdrop-blur-xs transition-opacity duration-300 lg:hidden ${
           open
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0'
@@ -315,36 +318,46 @@ export default function Navbar() {
         aria-hidden="true"
       />
 
-      {/* Mobile 3/4-Width Slide-In Drawer from Right */}
+      {/* Mobile Slide-In Drawer */}
       <aside
-        className={`fixed right-0 top-0 z-50 flex h-full w-3/4 max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ease-out md:hidden ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-4/5 max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
         aria-label="Mobile Navigation"
       >
-        {/* Drawer Header */}
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <img
-              src={spfLogo}
-              alt={`${spfContent.name} logo`}
-              className="h-9 w-auto object-contain"
-            />
-            <span className="font-display text-sm font-bold text-spf-forest">
-              {spfContent.shortName}
-            </span>
-          </div>
+          <Link
+            to="/"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-3"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-900/10 bg-spf-surface p-1">
+              <img
+                src={spfLogo}
+                alt={`${spfContent.name} logo`}
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div className="leading-tight">
+              <span className="block font-display text-sm font-bold text-spf-forest">
+                {spfContent.shortName}
+              </span>
+              <span className="block text-[10px] font-medium text-gray-500">
+                Conservation • Climate
+              </span>
+            </div>
+          </Link>
+
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-spf-surface text-spf-forest transition-colors hover:bg-green-100"
             aria-label="Close menu"
           >
-            <span className="text-lg leading-none">&times;</span>
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Drawer Links */}
         <nav className="flex-1 overflow-y-auto px-5 py-6">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-gray-400">
             Navigation
@@ -366,7 +379,6 @@ export default function Navbar() {
               <span className="h-1.5 w-1.5 rounded-full bg-spf-leaf opacity-70" />
             </NavLink>
 
-            {/* Mobile About Us Accordion */}
             <div>
               <button
                 type="button"
@@ -437,7 +449,6 @@ export default function Navbar() {
           </Link>
         </nav>
 
-        {/* Drawer Footer Contacts */}
         <div className="border-t border-gray-100 bg-spf-surface px-5 py-4 text-xs text-gray-600">
           <a
             href={`tel:${spfContent.phone}`}

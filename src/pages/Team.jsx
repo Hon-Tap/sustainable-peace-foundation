@@ -48,13 +48,13 @@ const BOARD_MEMBERS = [
 
 const STAFF_MEMBERS = [
   {
-    id: 'hassan-makie',
+    id: 'hassan-maku',
     name: 'Hassan Maku',
     credential: 'Diploma – NGO Development & Management',
     role: 'Chief Executive Officer (CEO)',
     group: 'Executive Leadership',
     experience: '35 years of experience in NGO & Project Management',
-    email: 'Hassan.Makie@SPF-SouthSudan.org',
+    email: 'Hassan.Maku@SPF-SouthSudan.org',
     image: '/team/Hassan-Maku.jpeg',
     // Upright source file in public/team/ — no rotation needed
     framing: 'object-[50%_20%] scale-105 brightness-100 contrast-105',
