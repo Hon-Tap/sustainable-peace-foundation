@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   FileCheck2,
@@ -17,118 +18,130 @@ const governanceIcons = [Handshake, ShieldCheck, TrendingUp]
 
 const controlItems = [
   {
-    title: 'Certified Public Accountant (CPA) Oversight',
+    title: 'Accounting & Finance Oversight',
     detail:
-      'Financial management anchored by CPA-certified expertise enforcing strict accounting standards.',
+      'Financial management anchored by degree-qualified accounting leadership enforcing strict ledger discipline and reporting standards.',
     icon: Landmark,
   },
   {
     title: 'Segregated Grant Accounting & 100% Traceability',
     detail:
-      'Dedicated grant tracking so every dollar is accounted for against its intended project line item.',
+      'Dedicated grant tracking so every contribution is accounted for against its approved project line item and audit trail.',
     icon: FileCheck2,
   },
   {
     title: 'Competitive Procurement Procedures',
     detail:
-      'Transparent vendor selection and purchasing controls across field and administrative operations.',
+      'Documented quotations, vendor verification, and purchasing controls across field and administrative operations.',
     icon: Scale,
   },
   {
     title: 'Dual-Signature Controls & 0% Indirect Overhead',
     detail:
-      'Dual-authorization internal controls paired with zero indirect overhead so funds reach field work.',
+      'Dual-authorization internal controls paired with zero indirect overhead so donor funds stay focused on community work.',
     icon: ShieldCheck,
+  },
+]
+
+const summaryMetrics = [
+  {
+    badge: '0%',
+    title: 'Indirect Overhead',
+    detail: 'Strict adherence to approved grant budgets',
+    isText: true,
+  },
+  {
+    badge: '100%',
+    title: 'Fund Traceability',
+    detail: 'Segregated grant accounting & reconciliations',
+    isText: true,
+  },
+  {
+    badge: 'MapPin',
+    title: '4 Payams Rooted',
+    detail: spfContent.payams.join(', '),
+    isText: false,
   },
 ]
 
 export default function Governance() {
   return (
-    <div className="overflow-x-clip bg-white">
+    <div className="min-h-screen overflow-x-clip bg-stone-50">
       {/* COMPACT EDITORIAL HERO */}
       <section className="relative bg-spf-forest text-white">
         <img
-          src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=80"
-          alt="Mundri West landscape"
+          src={encodeURI('/images/WesternEquatoria greenness.jpg')}
+          alt="Mundri West County landscape"
           className="absolute inset-0 h-full w-full object-cover opacity-20"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-spf-forest/95 via-spf-forest/90 to-spf-leaf/75" />
+        <div className="absolute inset-0 bg-gradient-to-br from-spf-forest/95 via-spf-forest/90 to-emerald-950/85" />
         <div className="absolute -right-24 top-8 h-64 w-64 rounded-full bg-spf-sun/15 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 sm:pt-20 lg:px-8">
-          <Reveal direction="down">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-spf-sun backdrop-blur-sm">
+        <div className="relative mx-auto max-w-6xl px-4 pb-24 pt-14 sm:px-6 sm:pt-18 lg:px-8">
+          <Link
+            to="/about"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-spf-sun hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to About Us
+          </Link>
+
+          <Reveal delay={60} direction="down">
+            <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-spf-sun backdrop-blur-xs">
               <ShieldCheck className="h-3.5 w-3.5" />
               Accountability &amp; Trust
             </span>
           </Reveal>
-          <Reveal delay={120}>
-            <h1 className="mt-5 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+
+          <Reveal delay={140}>
+            <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               Governance &amp;{' '}
               <span className="text-spf-sun">Accountability</span>
             </h1>
           </Reveal>
+
           <Reveal delay={220}>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-green-100 sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-green-50/90 sm:text-lg">
               Sustainable Peace Foundation pairs deep grassroots legitimacy in
-              Mundri West County with CPA-managed fiduciary controls and 0%
-              indirect overhead[cite: 1].
+              Mundri West County with disciplined fiduciary controls and 0%
+              indirect overhead.
             </p>
           </Reveal>
         </div>
       </section>
 
       {/* FLOATING FIDUCIARY SUMMARY STRIP */}
-      <section className="relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal delay={100}>
-          <div className="grid gap-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-xl sm:grid-cols-3 sm:p-8">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-spf-surface font-display text-lg font-bold text-spf-forest">
-                0%
+      <section className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Reveal delay={80}>
+          <div className="grid gap-4 rounded-3xl border border-stone-200/90 bg-white p-4 shadow-xl shadow-emerald-950/5 sm:grid-cols-3 sm:gap-5 sm:p-6">
+            {summaryMetrics.map((metric) => (
+              <div
+                key={metric.title}
+                className="group flex items-center gap-4 rounded-2xl border border-stone-100 bg-stone-50/70 p-4 transition-colors duration-200 hover:border-emerald-200 hover:bg-spf-surface/60"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white font-display text-base font-bold text-spf-forest shadow-2xs ring-1 ring-emerald-900/10 transition-colors group-hover:bg-spf-forest group-hover:text-spf-sun">
+                  {metric.isText ? (
+                    metric.badge
+                  ) : (
+                    <MapPin className="h-5 w-5" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-display text-base font-bold text-spf-forest">
+                    {metric.title}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-stone-600">
+                    {metric.detail}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="font-display text-base font-bold text-spf-forest">
-                  Indirect Overhead
-                </p>
-                <p className="text-xs text-gray-600">
-                  Strict adherence to grant budgets[cite: 1]
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 sm:border-x sm:border-gray-100 sm:px-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-spf-surface font-display text-lg font-bold text-spf-forest">
-                100%
-              </div>
-              <div>
-                <p className="font-display text-base font-bold text-spf-forest">
-                  Fund Traceability
-                </p>
-                <p className="text-xs text-gray-600">
-                  CPA-managed grant accounting[cite: 1]
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-spf-surface text-spf-forest">
-                <MapPin className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="font-display text-base font-bold text-spf-forest">
-                  4 Payams Rooted
-                </p>
-                <p className="text-xs text-gray-600">
-                  {spfContent.payams.join(', ')}[cite: 1]
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </Reveal>
       </section>
 
       {/* THREE GOVERNANCE PILLARS */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <Reveal>
           <div className="max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-widest text-spf-leaf">
@@ -137,35 +150,35 @@ export default function Governance() {
             <h2 className="mt-2 text-3xl font-bold text-spf-forest sm:text-4xl">
               How We Steward Trust
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-gray-600 sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
               Built for grassroots credibility in rural South Sudan and
-              institutional readiness with foundations and bilateral partners[cite: 1].
+              institutional readiness with foundations and bilateral partners.
             </p>
           </div>
         </Reveal>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-3">
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
           {spfContent.governance.map((item, idx) => {
             const Icon = governanceIcons[idx] || FileCheck2
             return (
-              <Reveal key={item.title} delay={idx * 120}>
-                <div className="group flex h-full flex-col rounded-2xl border border-gray-200/80 bg-white p-7 shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-green-200 hover:shadow-xl">
+              <Reveal key={item.title} delay={idx * 90}>
+                <article className="group flex h-full flex-col rounded-3xl border border-stone-200/90 bg-white p-7 shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/5">
                   <div className="flex items-center justify-between">
-                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-spf-surface text-spf-forest transition-colors duration-300 group-hover:bg-spf-forest group-hover:text-white">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-spf-surface text-spf-forest ring-1 ring-emerald-900/10 transition-colors duration-300 group-hover:bg-spf-forest group-hover:text-spf-sun">
                       <Icon className="h-6 w-6" />
                     </div>
-                    <span className="font-display text-xs font-bold uppercase tracking-widest text-gray-400">
+                    <span className="rounded-full bg-stone-100 px-3 py-1 font-display text-xs font-bold tracking-widest text-stone-500">
                       0{idx + 1}
                     </span>
                   </div>
 
-                  <h3 className="mt-6 text-xl font-bold text-spf-forest">
+                  <h3 className="mt-6 text-xl font-bold text-spf-forest transition-colors group-hover:text-spf-leaf">
                     {item.title}
                   </h3>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-gray-700">
+                  <p className="mt-3 flex-1 text-sm leading-relaxed text-stone-600">
                     {item.description}
                   </p>
-                </div>
+                </article>
               </Reveal>
             )
           })}
@@ -173,8 +186,8 @@ export default function Governance() {
       </section>
 
       {/* FINANCIAL CONTROLS & DONOR COMPLIANCE */}
-      <section className="bg-spf-surface py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="border-y border-stone-200 bg-spf-surface py-16 lg:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-widest text-spf-leaf">
@@ -183,9 +196,9 @@ export default function Governance() {
               <h2 className="mt-2 text-3xl font-bold text-spf-forest sm:text-4xl">
                 Financial Controls &amp; Donor Compliance
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-gray-600 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
                 Practical internal controls designed to keep grant resources
-                accountable, transparent, and focused on community outcomes[cite: 1].
+                accountable, transparent, and focused on community outcomes.
               </p>
             </div>
           </Reveal>
@@ -194,9 +207,9 @@ export default function Governance() {
             {controlItems.map((control, idx) => {
               const ControlIcon = control.icon
               return (
-                <Reveal key={control.title} delay={idx * 90}>
-                  <div className="flex h-full items-start gap-4 rounded-2xl border border-green-100 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-spf-surface text-spf-forest">
+                <Reveal key={control.title} delay={idx * 80}>
+                  <div className="group flex h-full items-start gap-4 rounded-3xl border border-emerald-200/70 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-spf-surface text-spf-forest ring-1 ring-emerald-900/10 transition-colors group-hover:bg-spf-forest group-hover:text-spf-sun">
                       <ControlIcon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -206,7 +219,7 @@ export default function Governance() {
                         </h3>
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-spf-leaf" />
                       </div>
-                      <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                      <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
                         {control.detail}
                       </p>
                     </div>
@@ -219,44 +232,44 @@ export default function Governance() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl bg-stone-900 px-8 py-14 text-white shadow-2xl sm:px-14 sm:py-16">
+          <div className="relative overflow-hidden rounded-3xl bg-spf-forest px-6 py-12 text-white shadow-xl sm:px-12 sm:py-16">
             <img
-              src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=80"
-              alt="Forest conservation canopy"
+              src={encodeURI('/images/sustainable work.jpg')}
+              alt="Community conservation and stewardship in South Sudan"
               className="absolute inset-0 h-full w-full object-cover opacity-20"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-stone-950/92 via-stone-900/85 to-stone-800/75" />
+            <div className="absolute inset-0 bg-gradient-to-r from-spf-forest/95 via-spf-forest/90 to-emerald-950/85" />
             <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-spf-sun/15 blur-3xl" />
 
             <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-spf-sun backdrop-blur-sm">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-spf-sun backdrop-blur-xs">
                   Partnership &amp; Compliance
                 </span>
                 <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">
                   Looking for a transparent local partner in South Sudan?
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-stone-300 sm:text-base">
+                <p className="mt-3 text-sm leading-relaxed text-green-100 sm:text-base">
                   Connect with our leadership and finance team to discuss pilot
-                  grants, multi-year partnerships, or compliance documentation[cite: 1].
+                  grants, multi-year partnerships, or compliance documentation.
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-3 lg:shrink-0">
                 <Link
                   to="/contact"
-                  className="group inline-flex items-center gap-2 rounded-full bg-spf-sun px-7 py-3.5 text-sm font-bold text-stone-900 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-300"
+                  className="group inline-flex items-center gap-2 rounded-full bg-spf-sun px-7 py-3.5 text-sm font-bold text-spf-forest shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-300"
                 >
                   Get in Touch
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
                 <Link
-                  to="/programs"
-                  className="inline-flex items-center rounded-full border border-white/30 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15"
+                  to="/team"
+                  className="inline-flex items-center rounded-full border border-white/30 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/15"
                 >
-                  Explore Programs
+                  Meet Our Team
                 </Link>
               </div>
             </div>

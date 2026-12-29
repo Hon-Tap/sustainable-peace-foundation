@@ -6,8 +6,10 @@ export const spfContent = {
   location: 'Mundri West County, Western Equatoria State, South Sudan',
   legalStatus:
     'Newly Established National Non-Governmental Organization (NGO), South Sudan',
-  email: 'info@sustainablepeacefoundation.org',
+  email: 'info@spf-southsudan.org',
   phone: '+211917350360',
+  formattedPhone: '+211 917 350 360',
+  website: 'https://www.spf-southsudan.org',
   payams: ['Kotobi', 'Bangolo', 'Mundri Central', 'Amadi'],
   whoWeAre:
     'Sustainable Peace Foundation is a grassroots, locally led non-governmental organization dedicated to protecting biodiversity, restoring degraded ecosystems, and building climate-resilient smallholder food systems in Mundri West County, South Sudan. Founded by seasoned local development practitioners, the Foundation bridges traditional community stewardship with applied agricultural science and transparent governance—moving rural communities beyond short-term relief toward long-term ecological and economic self-reliance.',

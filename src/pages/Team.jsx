@@ -56,9 +56,20 @@ const STAFF_MEMBERS = [
     experience: '35 years of experience in NGO & Project Management',
     email: 'Hassan.Maku@SPF-SouthSudan.org',
     image: '/team/Hassan-Maku.jpeg',
-    // Upright source file in public/team/ — no rotation needed
     framing: 'object-[50%_20%] scale-105 brightness-100 contrast-105',
     bio: 'Brings 35 years of experience in NGO and project management, conflict-sensitive community mobilization, and multi-stakeholder coordination across Mundri West County and Western Equatoria State.',
+  },
+  {
+    id: 'justin-evaristo-uku',
+    name: 'Justin Evaristo Uku',
+    credential: 'B.Sc. Accounting & Finance',
+    role: 'Finance & Administration Officer',
+    group: 'Core Technical Team',
+    experience: '10+ years across NGO/CBO finance, accounting & payroll',
+    email: 'justinevaristo211@gmail.com',
+    image: '/images/Justin.jpg',
+    framing: 'object-[50%_20%] scale-105 brightness-100 contrast-105',
+    bio: 'Catholic University of South Sudan graduate with hands-on experience in bank reconciliations, grant budgeting, segregated ledger controls, procurement verification, and multi-staff payroll management.',
   },
   {
     id: 'lam-chuol',
@@ -83,7 +94,11 @@ function getInitials(name) {
     .toUpperCase()
 }
 
-function PortraitMedia({ member, sizeClass = 'h-full w-full', textClass = 'text-3xl' }) {
+function PortraitMedia({
+  member,
+  sizeClass = 'h-full w-full',
+  textClass = 'text-3xl',
+}) {
   const [imgError, setImgError] = useState(false)
 
   if (imgError) {
@@ -105,7 +120,6 @@ function PortraitMedia({ member, sizeClass = 'h-full w-full', textClass = 'text-
         loading="lazy"
         className={`h-full w-full object-cover transition-transform duration-500 ${member.framing || 'object-top'}`}
       />
-      {/* Subtle studio vignette to soften mixed camera backgrounds */}
       <div
         className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/10"
         style={{
@@ -121,21 +135,20 @@ function PortraitMedia({ member, sizeClass = 'h-full w-full', textClass = 'text-
 function MemberCard({ member, onSelect, delay = 0 }) {
   return (
     <Reveal delay={delay}>
-      <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-green-200 hover:shadow-lg">
-        {/* Uniform portrait banner with subtle SPF surface tint */}
-        <div className="flex items-center justify-center border-b border-stone-100 bg-gradient-to-b from-spf-surface to-stone-100/80 px-6 py-7">
-          <div className="relative h-44 w-44 overflow-hidden rounded-full border-4 border-white bg-stone-200 shadow-md ring-1 ring-spf-forest/15">
+      <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-950/5">
+        <div className="flex items-center justify-center border-b border-stone-100 bg-gradient-to-b from-spf-surface via-emerald-50/40 to-stone-100/80 px-6 py-7">
+          <div className="relative h-44 w-44 overflow-hidden rounded-full border-4 border-white bg-stone-200 shadow-md ring-1 ring-spf-forest/15 transition-transform duration-300 group-hover:scale-[1.03]">
             <PortraitMedia member={member} />
           </div>
         </div>
 
         <div className="flex flex-1 flex-col p-6">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-spf-forest">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-spf-forest ring-1 ring-emerald-200/70">
             <GraduationCap className="h-3.5 w-3.5 text-spf-leaf" />
             {member.credential}
           </span>
 
-          <h3 className="mt-4 text-xl font-bold text-spf-forest">
+          <h3 className="mt-4 text-xl font-bold text-spf-forest transition-colors group-hover:text-spf-leaf">
             {member.name}
           </h3>
           <p className="mt-1 text-sm font-semibold text-stone-700">
@@ -252,11 +265,12 @@ export default function Team() {
               </h2>
             </div>
             <p className="mt-2 text-sm text-stone-600 sm:text-base">
-              Field leadership driving operations, advocacy, and partnerships.
+              Field leadership driving operations, financial controls, advocacy,
+              and partnerships.
             </p>
           </Reveal>
 
-          <div className="mt-8 grid gap-7 md:grid-cols-2">
+          <div className="mt-8 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
             {STAFF_MEMBERS.map((member, idx) => (
               <MemberCard
                 key={member.id}
@@ -268,7 +282,7 @@ export default function Team() {
           </div>
 
           {/* Footer CTA */}
-          <div className="mt-14 flex flex-col items-start justify-between gap-4 rounded-3xl border border-stone-200 bg-spf-surface p-8 sm:flex-row sm:items-center">
+          <div className="mt-14 flex flex-col items-start justify-between gap-4 rounded-3xl border border-emerald-200/80 bg-spf-surface p-8 sm:flex-row sm:items-center">
             <div>
               <h3 className="text-lg font-bold text-spf-forest">
                 Want to review our governance framework or connect directly?

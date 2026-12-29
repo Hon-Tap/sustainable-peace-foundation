@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   Mail,
   MapPin,
   MessageSquare,
@@ -13,8 +16,6 @@ import Reveal from '../components/Reveal'
 import { spfContent } from '../data/spfContent'
 import { isSupabaseConfigured, supabase } from '../services/supabase'
 
-const OFFICIAL_EMAIL = 'info@sustainablepeacefoundation.org'
-
 const initialForm = {
   full_name: '',
   email: '',
@@ -24,14 +25,45 @@ const initialForm = {
 }
 
 export default function Contact() {
+  const location = useLocation()
   const [form, setForm] = useState(initialForm)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [copiedEmail, setCopiedEmail] = useState(false)
   const [error, setError] = useState('')
+
+  const officialEmail = spfContent?.email || 'info@spf-southsudan.org'
+  const phoneHref = spfContent?.phone || '+211917350360'
+  const phoneDisplay = spfContent?.formattedPhone || phoneHref
+  const payams = spfContent?.payams || [
+    'Kotobi',
+    'Bangolo',
+    'Mundri Central',
+    'Amadi',
+  ]
+
+  useEffect(() => {
+    const incomingTopic = location.state?.topic
+    if (incomingTopic) {
+      setForm((prev) =>
+        prev.subject ? prev : { ...prev, subject: `Inquiry: ${incomingTopic}` }
+      )
+    }
+  }, [location.state])
 
   function handleChange(e) {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
+  }
+
+  async function handleCopyEmail() {
+    try {
+      await navigator.clipboard.writeText(officialEmail)
+      setCopiedEmail(true)
+      window.setTimeout(() => setCopiedEmail(false), 2000)
+    } catch {
+      setCopiedEmail(false)
+    }
   }
 
   async function handleSubmit(e) {
@@ -41,7 +73,7 @@ export default function Contact() {
 
     if (!isSupabaseConfigured || !supabase) {
       setError(
-        `Online form is not connected yet. Please email us directly at ${OFFICIAL_EMAIL}.`
+        `Online form is not connected yet. Please email us directly at ${officialEmail}.`
       )
       return
     }
@@ -64,7 +96,7 @@ export default function Contact() {
 
     if (insertError) {
       setError(
-        'We could not send your message right now. Please try again or email us directly.'
+        `We could not send your message right now. Please try again or email us directly at ${officialEmail}.`
       )
       return
     }
@@ -76,13 +108,14 @@ export default function Contact() {
   return (
     <div className="min-h-screen overflow-x-clip bg-stone-50">
       {/* HERO */}
-      <section className="relative overflow-hidden bg-spf-forest py-16 text-white sm:py-20">
+      <section className="relative overflow-hidden bg-spf-forest py-14 text-white sm:py-18">
         <img
           src={encodeURI('/images/WesternEquatoria greenness.jpg')}
           alt="Mundri West landscape"
           className="absolute inset-0 h-full w-full object-cover opacity-25"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-spf-forest/95 via-spf-forest/85 to-emerald-950/90" />
+        <div className="absolute -right-24 top-8 h-64 w-64 rounded-full bg-spf-sun/15 blur-3xl" />
 
         <div className="relative mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
           <Reveal direction="down">
@@ -91,13 +124,13 @@ export default function Contact() {
               Contact Us
             </span>
           </Reveal>
-          <Reveal delay={120}>
+          <Reveal delay={100}>
             <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
               Let’s Build Resilient Communities{' '}
               <span className="text-spf-sun">Together</span>
             </h1>
           </Reveal>
-          <Reveal delay={220}>
+          <Reveal delay={180}>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-green-50/90 sm:text-lg">
               Reach out to our team in Mundri West County regarding
               partnerships, research collaborations, donor compliance, or
@@ -113,7 +146,7 @@ export default function Contact() {
           {/* LEFT: CONTACT DETAILS */}
           <div className="lg:col-span-5">
             <Reveal direction="right">
-              <div className="flex h-full flex-col justify-between rounded-3xl border border-stone-200 bg-spf-surface p-7 shadow-xl sm:p-8">
+              <div className="flex h-full flex-col justify-between rounded-3xl border border-stone-200/90 bg-spf-surface p-7 shadow-xl shadow-emerald-950/5 sm:p-8">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-widest text-spf-leaf">
                     Direct Channels
@@ -127,7 +160,7 @@ export default function Contact() {
                   </p>
 
                   <div className="mt-6 space-y-4">
-                    <div className="flex items-start gap-3.5 rounded-2xl border border-stone-200 bg-white p-4">
+                    <div className="flex items-start gap-3.5 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-2xs">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-spf-forest text-white">
                         <MapPin className="h-5 w-5" />
                       </div>
@@ -141,24 +174,44 @@ export default function Contact() {
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-3.5 rounded-2xl border border-stone-200 bg-white p-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-spf-leaf text-white">
-                        <Mail className="h-5 w-5" />
+                    <div className="flex items-start justify-between gap-3 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-2xs">
+                      <div className="flex min-w-0 items-start gap-3.5">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-spf-leaf text-white">
+                          <Mail className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                            Official Email
+                          </p>
+                          <a
+                            href={`mailto:${officialEmail}`}
+                            className="mt-0.5 block break-all text-sm font-semibold text-spf-forest hover:text-spf-leaf hover:underline"
+                          >
+                            {officialEmail}
+                          </a>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
-                          Official Email
-                        </p>
-                        <a
-                          href={`mailto:${OFFICIAL_EMAIL}`}
-                          className="mt-0.5 block break-all text-sm font-semibold text-spf-forest hover:text-spf-leaf"
-                        >
-                          {OFFICIAL_EMAIL}
-                        </a>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        aria-label="Copy official email address"
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 text-[11px] font-semibold text-stone-600 transition-colors hover:border-spf-leaf hover:bg-spf-surface hover:text-spf-forest"
+                      >
+                        {copiedEmail ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-spf-leaf" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
                     </div>
 
-                    <div className="flex items-start gap-3.5 rounded-2xl border border-stone-200 bg-white p-4">
+                    <div className="flex items-start gap-3.5 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-2xs">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-spf-sun text-spf-forest">
                         <Phone className="h-5 w-5" />
                       </div>
@@ -167,24 +220,24 @@ export default function Contact() {
                           Phone
                         </p>
                         <a
-                          href={`tel:${spfContent.phone}`}
-                          className="mt-0.5 block text-sm font-semibold text-spf-forest hover:text-spf-leaf"
+                          href={`tel:${phoneHref}`}
+                          className="mt-0.5 block text-sm font-semibold text-spf-forest hover:text-spf-leaf hover:underline"
                         >
-                          {spfContent.phone}
+                          {phoneDisplay}
                         </a>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-6 border-t border-green-200/70 pt-5">
+                  <div className="mt-6 border-t border-emerald-200/70 pt-5">
                     <p className="text-xs font-bold uppercase tracking-wider text-spf-forest">
                       Operational Payams
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-2">
-                      {spfContent.payams.map((payam) => (
+                      {payams.map((payam) => (
                         <span
                           key={payam}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-white px-3 py-1 text-xs font-semibold text-spf-forest"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-white px-3 py-1 text-xs font-semibold text-spf-forest"
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-spf-leaf" />
                           {payam}
@@ -194,7 +247,7 @@ export default function Contact() {
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center gap-2.5 rounded-2xl bg-white/90 px-4 py-3 text-xs text-stone-600">
+                <div className="mt-6 flex items-center gap-2.5 rounded-2xl border border-emerald-200/60 bg-white/95 px-4 py-3 text-xs text-stone-600">
                   <Clock className="h-4 w-4 shrink-0 text-spf-leaf" />
                   <span>We typically respond within 1–2 business days.</span>
                 </div>
@@ -204,10 +257,10 @@ export default function Contact() {
 
           {/* RIGHT: MESSAGE FORM */}
           <div className="lg:col-span-7">
-            <Reveal direction="left" delay={120}>
+            <Reveal direction="left" delay={100}>
               <form
                 onSubmit={handleSubmit}
-                className="rounded-3xl border border-stone-200 bg-white p-7 shadow-xl sm:p-9"
+                className="rounded-3xl border border-stone-200/90 bg-white p-7 shadow-xl shadow-emerald-950/5 sm:p-9"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-5">
                   <div>
@@ -218,29 +271,34 @@ export default function Contact() {
                       Fields marked with * are required.
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-spf-surface px-3 py-1 text-xs font-semibold text-spf-forest">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-spf-surface px-3.5 py-1 text-xs font-semibold text-spf-forest ring-1 ring-emerald-200/70">
                     <ShieldCheck className="h-3.5 w-3.5 text-spf-leaf" />
                     Direct &amp; Secure
                   </span>
                 </div>
 
-                {submitted && (
-                  <div className="mt-6 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-spf-leaf" />
-                    <span>
-                      Thank you! Your message has been received by Sustainable
-                      Peace Foundation.
-                    </span>
-                  </div>
-                )}
+                <div aria-live="polite">
+                  {submitted && (
+                    <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-spf-leaf" />
+                      <span>
+                        Thank you! Your message has been received by Sustainable
+                        Peace Foundation.
+                      </span>
+                    </div>
+                  )}
 
-                {error && (
-                  <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                    {error}
-                  </div>
-                )}
+                  {error && (
+                    <div
+                      role="alert"
+                      className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                    >
+                      {error}
+                    </div>
+                  )}
+                </div>
 
-                <div className="mt-6 space-y-5">
+                <fieldset disabled={submitting} className="mt-6 space-y-5">
                   <div>
                     <label
                       htmlFor="full_name"
@@ -257,7 +315,7 @@ export default function Contact() {
                       placeholder="Your full name"
                       value={form.full_name}
                       onChange={handleChange}
-                      className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
+                      className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
                     />
                   </div>
 
@@ -277,7 +335,7 @@ export default function Contact() {
                         placeholder="name@organization.org"
                         value={form.email}
                         onChange={handleChange}
-                        className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
+                        className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
                       />
                     </div>
                     <div>
@@ -294,7 +352,7 @@ export default function Contact() {
                         placeholder="NGO, University, Donor"
                         value={form.organization}
                         onChange={handleChange}
-                        className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
+                        className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
                       />
                     </div>
                   </div>
@@ -313,7 +371,7 @@ export default function Contact() {
                       placeholder="Partnership, research, or general inquiry"
                       value={form.subject}
                       onChange={handleChange}
-                      className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
+                      className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
                     />
                   </div>
 
@@ -333,7 +391,7 @@ export default function Contact() {
                       placeholder="How can we collaborate?"
                       value={form.message}
                       onChange={handleChange}
-                      className="mt-1.5 w-full resize-y rounded-2xl border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
+                      className="mt-1.5 w-full resize-y rounded-2xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-spf-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-spf-leaf/20"
                     />
                   </div>
 
@@ -345,7 +403,7 @@ export default function Contact() {
                     <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     {submitting ? 'Sending Message...' : 'Send Message'}
                   </button>
-                </div>
+                </fieldset>
               </form>
             </Reveal>
           </div>
