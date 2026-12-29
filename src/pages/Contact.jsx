@@ -29,6 +29,7 @@ export default function Contact() {
   const [form, setForm] = useState(initialForm)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [notice, setNotice] = useState('')
   const [copiedEmail, setCopiedEmail] = useState(false)
   const [error, setError] = useState('')
 
@@ -69,6 +70,7 @@ export default function Contact() {
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+    setNotice('')
     setSubmitted(false)
 
     if (!isSupabaseConfigured || !supabase) {
@@ -78,31 +80,44 @@ export default function Contact() {
       return
     }
 
+    const payload = {
+      full_name: form.full_name.trim(),
+      email: form.email.trim(),
+      organization: form.organization.trim() || null,
+      subject: form.subject.trim() || null,
+      message: form.message.trim(),
+      status: 'new',
+    }
+
     setSubmitting(true)
+
     const { error: insertError } = await supabase
       .from('contact_inquiries')
-      .insert([
-        {
-          full_name: form.full_name.trim(),
-          email: form.email.trim(),
-          organization: form.organization.trim() || null,
-          subject: form.subject.trim() || null,
-          message: form.message.trim(),
-          status: 'new',
-        },
-      ])
-
-    setSubmitting(false)
+      .insert([payload])
 
     if (insertError) {
+      setSubmitting(false)
       setError(
         `We could not send your message right now. Please try again or email us directly at ${officialEmail}.`
       )
       return
     }
 
+    // Best-effort email alert to info@spf-southsudan.org via Supabase Edge Function
+    const { error: notifyError } = await supabase.functions.invoke(
+      'send-contact-email',
+      { body: { ...payload, to: officialEmail } }
+    )
+
+    setSubmitting(false)
     setSubmitted(true)
     setForm(initialForm)
+
+    if (notifyError) {
+      setNotice(
+        `Your message was saved, though automatic email dispatch to ${officialEmail} could not be confirmed.`
+      )
+    }
   }
 
   return (
@@ -281,10 +296,15 @@ export default function Contact() {
                   {submitted && (
                     <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-spf-leaf" />
-                      <span>
-                        Thank you! Your message has been received by Sustainable
-                        Peace Foundation.
-                      </span>
+                      <div>
+                        <p>
+                          Thank you! Your message has been received by
+                          Sustainable Peace Foundation.
+                        </p>
+                        {notice && (
+                          <p className="mt-1 text-xs text-amber-800">{notice}</p>
+                        )}
+                      </div>
                     </div>
                   )}
 
